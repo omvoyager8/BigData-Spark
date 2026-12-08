@@ -1,3 +1,4 @@
+................................................hdfs:
 hdfs dfs -head data.txt
 hdfs fsck /user/talentum/data.txt -files -blocks -locations
 hdfs dfs -rm dept_loc.txt
@@ -12,8 +13,40 @@ hdfs dfs -du
 hdfs dfs -du -h data.txt
 hdfs dfs -df -h
 
+........................................Hive
+ddl.hive
+create table if not exists normal_table(dept_id int, dept_name string, emp_name string, salary double,location string) row format delimited fields terminated by ',';
 
-spark-hive connectivity
+create table static_table(dept_id int, emp_name string, salary double, location string) partition by (dept_name string) row format delimited fields terminated by ',';
+
+create table dynamic_table(dept_id int, emp_name string, salary double) partition by (dept_name string, location string) row format delimited fields terminated by ',';
+
+create table if not exists deptbuck1(dept_id int, enp_name string, salary double, location string)
+partitioned by (dept_name string)
+clustered by (location)
+into 4 buckets
+row format delimited
+fields terminated by ','
+lined terminated by '\n';
+
+load.hive
+SET hive.exec.dynamic.partition=true;
+SET hive.exec.dynamic.partition.mode=nonstrict;
+
+load data local inpath '/tmp/dept_loc.txt' overwrite into table normal_table;
+
+insert overwrite into table static_table partition(dept_name='HR')
+select dept_id,emp_name,salary,location from normal_table;
+
+insert overwrite into table dynamic_table partition(dept_name,location)
+select dept_id, emp_name, salary, dept_name,location from normal_table;
+
+insert overwrite into table dept_buck partition(dept_name)
+select dept_id,emp_name,salary,location,dept_name from normal_table;
+
+
+
+.......................................spark-hive connectivity
 
 spark.conf.set("spark.sql.hive.convertMetaStoreOrc","False")
 
@@ -27,6 +60,31 @@ spark.sql("DESCRIBE EXTENDED omg23").show(100, False)
 set hive.cli.print.header=true;
 
 SET hive.resultset.use.unique.column.names=false;
+
+.............................................Kafka:
+
+kafka-topics.sh --zookeeper 127.0.0.1:2181 --topic first_topic --create --partitions 3 --replication-factor 1
+
+kafka-topics.sh --zookeeper 127.0.0.1:2181 --list
+
+kafka-console-producer.sh --bootstrap-server 127.0.0.1:9092 --topic first_topic
+
+kafka-console-consumer.sh --bootstrap-server 127.0.0.1:9092 --topic first_topic
+
+...................................................Airflow
+
+cd Desktop/airflow-tutorial
+
+conda activate airflow-tutorial
+
+airflow scheduler
+
+airflow webserver
+
+to write a dag go in dags folder and create .py file
+
+
+
 
 
 
