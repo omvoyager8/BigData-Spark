@@ -1,0 +1,32 @@
+hdfs dfs -head data.txt
+hdfs fsck /user/talentum/data.txt -files -blocks -locations
+hdfs dfs -rm dept_loc.txt
+sudo find / -type f -name "merged.txt"
+mv /home/talentum/practice1/dept_loc.txt .
+hdfs fsck /user/talentum -files -blocks -locations
+hdfs dfs -D dfs.blocksize=1048576 -put /home/talentum/shared/case_study.xlsx /user/talentum
+hdfs dfs -copyToLocal dept_loc.txt /home/talentum/practice1/
+hdfs dfs -copyFromLocal /home/talentum/shared/small_blocks.txt 
+hdfs dfs -put /home/talentum/shared/dept_loc.txt
+hdfs dfs -du
+hdfs dfs -du -h data.txt
+hdfs dfs -df -h
+
+
+spark-hive connectivity
+
+spark.conf.set("spark.sql.hive.convertMetaStoreOrc","False")
+
+splitted_df7.write.option("path","/user/hive/warehouse/")\
+	    .format("Orc").\
+	    .mode("overwrite")\
+	    .saveAsTable("omg23")
+
+spark.sql("DESCRIBE EXTENDED omg23").show(100, False)
+
+set hive.cli.print.header=true;
+
+SET hive.resultset.use.unique.column.names=false;
+
+
+
